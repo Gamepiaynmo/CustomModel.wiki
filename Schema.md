@@ -204,4 +204,4 @@ Following are all the variables and functions that can be used to form expressio
 | between                                                    | boolean function | float x 3                                   | is f1 between f2 and f3                              |
 | in                                                         | boolean function | float x n                                   | is f1 one of {f2, f3, ..., fn}                       |
 | if                                                         | float function   | boolean, float, (boolean, float) x n, float | if (b1) f1 {else if (b2) f2} x n else fn             |
-
+| (bone name).(t\|r\|s)(x\|y\|z)                             | float variable   |                                             | get the relative position, rotation and scale of specified bone. e.g. head.rx, body.tz, etc. |
