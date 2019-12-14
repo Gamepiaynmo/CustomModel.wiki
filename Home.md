@@ -13,3 +13,6 @@ When rendering, the client will search for models both at client side and server
 #### Contact
 
 If you want some new features or need to report bugs, please rise a new issue at [github issue tracker](https://github.com/Gamepiaynmo/CustomModel/issues).
+
+Welcome to the [Custom Player Model Discord](https://discord.gg/uVT39n5).
+
