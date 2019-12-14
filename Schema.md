@@ -260,4 +260,3 @@ Following are all the variables and functions that can be used to form expressio
 | tex.(texture name)                                           | float variable   |                                             | get the texture with specified name.                         |
 | inv.(mainhand\|offhand\| helmet\|chestplate\|leggings\| boots\|main(0 - 35)) | float variable   |                                             | access the inventory of current player. e.g. inv.main4 means the fifth slot of the player inventory. |
 | item.(item id)                                               | float variable   |                                             | get the id of specified item. e.g. use inv.mainhand==item.apple to check if the player is holding an apple. |
-
