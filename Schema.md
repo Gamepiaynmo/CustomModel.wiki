@@ -1,6 +1,6 @@
 #### Overview
 
-The Custom Player Model (CPM) JSON allows you to use bones, boxes, planes, ribbons and particles with the functions of expressions to customize your model appearance. 
+The Custom Player Model (CPM) JSON allows you to use bones, boxes, planes, ribbons and particles with the functions of expressions to customize your model appearance. Some examples using existing features can be found [here](https://github.com/Gamepiaynmo/CustomModel/tree/master/examples).
 
 #### The Main JSON
 
@@ -8,29 +8,90 @@ Each model pack must contain a json file named "model.json". A typical model jso
 
 ```markdown
 {
-    "hide": [ ... ],	// optional
+	"modelId": ...,
+	"modelName": ...,
+	"version": ...,           // optional
+	"author": ...,            // optional
+	"fpLeft": [ ... ],        // optional
+	"fpRight": [ ... ],       // optional
+	"skeleton": { ... },      // optional, animated
+	"eyeHeight": { ... },     // optional
+	"boundingBox": { ... },   // optional
+	"variables": { ... },     // optional, animated
+    "hide": [ ... ],          // optional
     "bones": [ ... ]
+}
+```
+
+#### Basic Informations
+
+- modelId: Each model should have an UNIQUE ID, or they will be regard as the same model of different versions, so please avoid confliction when giving IDs. Model ID can only contain alphabets, numbers and underline (_) in lowercase.
+- modelName: Model name is what the player see in game when they use the command /custommodel list. Model names can have confliction, and can comprise any characters.
+- version: When loading different models with the same model id, the system will choose the one with the largest version (comparing strings under lexicographical order).
+- author: Mark your name down to join the hall of fame.
+
+#### Original Player Bones
+
+Player models are constructed with bones, which have boxes attached to be rendered. The bones defined the motions of the model. Original player bones are the ones that constructed the vanilla player model, containing following ones:
+
+- head
+- body
+- left_arm
+- right_arm
+- left_leg
+- right_leg
+
+With their second layers:
+
+- head_overlay
+- body_overlay
+- left_arm_overlay
+- right_arm_overlay
+- left_leg_overlay
+- right_leg_overlay
+
+The motion of these bones are controlled by the game code, which the mod will not interfere to maintain compatibility. What you can do is to adjust their pivot to change the stature of your model, or hide them and make your new ones.
+
+#### First person rendering
+
+This mod allows you to chooses which bone to be rendered in first person view. You can add these bones to "fpLeft" or "fpRight", which depends on which is your main hand. Remember to only add bones which are the children of original arm bones ("left_arm" or "right_arm" and their overlays) and do NOT tag "physics" on them, unless you clearly know what your are trying to do.
+
+#### Skeleton
+
+The skeleton defines the pivot of original player bones, which can be used to change the model stature, like making yourself as tall as an enderman without complex modifications. You can refer to the [enderman model](https://github.com/Gamepiaynmo/CustomModel/blob/master/examples/enderman/model.json) as an example.
+
+#### Bounding Box and Eye Height
+
+After changing the model skeleton, in most cases you would like to change the bounding box to fit your new stature. Now you can define them for different player poses:
+
+- standing
+- fall_flying
+- sleeping
+- swimming
+- spin_attack
+- sneaking
+- dying
+
+In most cases defining the bounding box and eye height of three poses (standing, sneaking and dying) is enough. So following is what the json should look like:
+
+```markdown
+{
+    "eyeHeight": {
+		"standing": 1.215,
+		"dying": 1.215,
+		"sneaking": 0.9525
+	},
+	"boundingBox": {
+		"standing": [0.45, 1.35],
+		"dying": [0.45, 1.35],
+		"sneaking": [0.45, 1.125]
+	}
 }
 ```
 
 #### Hidden model parts
 
-The "hide" entry contains all model parts that you want to hide - in case you want to completely change the original look of that part, or want to change their original position. Each element of the array must be one of the original bones:
-
-- head
-- head_overlay
-- body
-- body_overlay
-- left_arm
-- left_arm_overlay
-- right_arm
-- right_arm_overlay
-- left_leg
-- left_leg_overlay
-- right_leg
-- right_leg_overlay
-
-Or one of the original features:
+You can hide the original bones or features that would not like to see, e.g. when you want to change their position / appearance etc. Bones or features added to this list will not appear, but their transform matrix will still be calculated, so they are still capable to be parent bones. Each element of the array must be one of the original player bones or one of the original features:
 
 - helmet_head
 - helmet_head_overlay
@@ -98,30 +159,34 @@ Bones are the base of each model, they form the skeleton of player models, and d
 ```markdown
 {
     "id": ...,
-    "parent": ...,					// optional
-    "texture": ...,					// optional, animated
-    "textureSize": [ ..., ... ],	// optional
-    "position": [ ..., ..., ... ],	// optional, animated
-    "rotation": [ ..., ..., ... ],	// optional, animated
-    "scale": [ ..., ..., ... ],		// optional, animated
-    "visible": ...,					// optional, animated
-    "physics": [ ... ],				// optional
-    "attached": [ ... ],			// optional
-    "boxes": [ ... ],				// optional
-    "quads": [ ... ],				// optional
-    "particles": [ ... ]			// optional
+    "parent": ...,                  // optional
+    "texture": ...,                 // optional, animated
+    "textureSize": [ ..., ... ],    // optional
+    "position": [ ..., ..., ... ],  // optional, animated
+    "rotation": [ ..., ..., ... ],  // optional, animated
+    "scale": [ ..., ..., ... ],     // optional, animated
+    "visible": ...,                 // optional, animated
+    "color": [ ..., ..., ... ],     // optional, animated
+    "alpha": ...,                   // optional, animated
+    "physics": [ ... ],             // optional
+    "attached": [ ... ],            // optional
+    "boxes": [ ... ],               // optional
+    "quads": [ ... ],               // optional
+    "particles": [ ... ],           // optional
+    "items": [ ... ]                // optional
 }
 ```
 
 - id: Each bone must have a unique id, and cannot be same as original bones or features (body, head, etc).
 - parent: Parent must be one of the original bones, or a custom bone that appears earlier. In other words, parents and children must appears sequentially. Child bones will follow the transformation (texture, position, rotation, scale and visibility) of parent bone, as if it is a part of its parent. If empty, "body" will be chosen as the parent.
 - texture: The texture file name with prefix "tex." without path or suffix (e.g. "tex.hair" if your texture file is named "hair.png"). Texture files are stored in the same folder as "model.json". If empty, the original player skin texture will be used if its parent is an original bone, or it will use the same texture as its parent. There are 3 default textures: "tex.skin" for the original skin, "tex.cape" for the player cape if there has one and "tex.elytra" for the elytra texture. For players who do not have capes, use "tex.cape>0" to test whether current player has cape or not.
-- textureSize: Must be specified when "texture" is specified. In most cases it is the same as the texture resolution. This is not animated so when you animate the texture, make sure that all textures used have the same resolution.
+- textureSize: Will be automatically assigned as the dimension of the texture. In most cases it is the same as the texture resolution so you do not need to change them.
 - position: Define the relative position of children bones. Notice that this does not change the position of current bone. Default value [0, 0, 0].
 - rotation: Define the Euler angles (yaw, pitch, roll) of current bone in degrees. Default value [0, 0, 0].
 - scale: Define the scale of current bone. Default value [1, 1, 1].
 - visible: Weather the visible elements (boxes, quads, particles) are rendered or not. If not specified, it will have the same visibility as its parent.
-- physics, boxes, quads & particles: See following section.
+- color & alpha: Change the default color (255, 255, 255, 255) of the player model. 
+- physics, boxes, quads, particles & items: See following sections.
 - attached: Once you want to change the position of an original feature (armor, held items, etc.), you can hide them and attach them to the new bone. Having the same feature attached to several bones will make the feature render several times.
 
 #### Boxes & Quads
@@ -179,6 +244,20 @@ Particle system is commonly used in modern 3D games. This mod provides various p
 - gravity: If not 0, a constant force with direction -Y will be applied to all particles. Can be negative. Default value 0.
 - collide: Whether particles will collide with blocks / entities. Default false.
 
+#### Items
+
+You can attach item models to your player model.
+
+```markdown
+{
+	"itemId": "item. ... ",    // animated
+	"enchanted": ...           // optional, animated
+}
+```
+
+- itemId: The item that you want to attach. Use item constants like item.apple, item.diamond_sword etc.
+- enchanted: Whether the item model is enchanted or not.
+
 #### Physics
 
 The "physics" entry in bone json specifies that current bone is a ribbon. A ribbon will not move along its parent like a rigid body, but will follow physical regulations like a spring, and can be used to simulate the movement of hair, scarf, etc. This entry contains 5 arguments:
@@ -205,6 +284,19 @@ It will bounce constantly in Y axis.
 
 There are two kinds of expressions: float and boolean. They can be combined with various variables and functions to achieve complexed movements. Animation expressions can be applied to all arguments above that are marked "animated".
 
+You can also add custom variables in the json root:
+
+```markdown
+{
+    "variables": {
+        "bounce": "sin(age)",
+        "should_bounce": "is_sneaking"
+    }
+}
+```
+
+Then you can use "var.bounce" and "var.should_bounce" to access them in following expressions. Note that these variables cannot reference themselves.
+
 Following are all the variables and functions that can be used to form expressions:
 
 | name                                                         | type             | arguments                                   | description                                                  |
@@ -212,7 +304,7 @@ Following are all the variables and functions that can be used to form expressio
 | limb_swing                                                   | float variable   |                                             | current limb swing angle                                     |
 | limb_speed                                                   | float variable   |                                             | current limb swing amount                                    |
 | age                                                          | float variable   |                                             | age of current player entity                                 |
-| head_yaw                                                     | float variable   |                                             | yaw of head                                                  |
+| head_yaw                                                     | float variable   |                                             | yaw of head - yaw of body                                    |
 | head_pitch                                                   | float variable   |                                             | pitch of head                                                |
 | scale                                                        | float variable   |                                             | scale of player entity (0.0625)                              |
 | health                                                       | float variable   |                                             | player health                                                |
@@ -224,8 +316,9 @@ Following are all the variables and functions that can be used to form expressio
 | speed_x                                                      | float variable   |                                             | velocity X                                                   |
 | speed_y                                                      | float variable   |                                             | velocity Y                                                   |
 | speed_z                                                      | float variable   |                                             | velocity Z                                                   |
-| yaw                                                          | float variable   |                                             | yaw of body                                                  |
-| pitch                                                        | float variable   |                                             | pitch of body                                                |
+| yaw                                                          | float variable   |                                             | yaw of head                                                  |
+| body_yaw                                                     | float variable   |                                             | yaw of body                                                  |
+| pitch                                                        | float variable   |                                             | pitch of head                                                |
 | swing_progress                                               | float variable   |                                             | progress of hand swing [0, 1] (attack, place blocks)         |
 | is_alive                                                     | boolean variable |                                             | is player alive                                              |
 | is_burning                                                   | boolean variable |                                             | is player burning                                            |
@@ -239,6 +332,7 @@ Following are all the variables and functions that can be used to form expressio
 | is_sneaking                                                  | boolean variable |                                             | is player sneaking                                           |
 | is_sprinting                                                 | boolean variable |                                             | is player sprinting                                          |
 | is_wet                                                       | boolean variable |                                             | is player wet (rain, water)                                  |
+| is_first_person                                              | boolean variable |                                             | is rendering first person view                               |
 | pi                                                           | float constant   |                                             | 3.1415926 ...                                                |
 | time                                                         | float variable   |                                             | current day time [0, 24000)                                  |
 | +, -, *, /, %                                                | float function   | float x 2                                   | basic calculations                                           |

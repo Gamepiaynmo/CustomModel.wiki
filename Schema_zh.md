@@ -1,6 +1,6 @@
 #### 概况
 
-自定义玩家模型(CPM)允许您使用JSON来自定义骨骼，方块，平面，飘带和粒子，结合强大的表达式功能来自定义模型外观。
+自定义玩家模型(CPM)允许您使用JSON来自定义骨骼，方块，平面，飘带和粒子，结合强大的表达式功能来自定义模型外观。这里可以找到一些例子以供参考：[这里](https://github.com/Gamepiaynmo/CustomModel/tree/master/examples)。
 
 #### 主JSON文件
 
@@ -8,29 +8,90 @@
 
 ```markdown
 {
-    "hide": [ ... ],	// 可选
+	"modelId": ...,
+	"modelName": ...,
+	"version": ...,           // 可选
+	"author": ...,            // 可选
+	"fpLeft": [ ... ],        // 可选
+	"fpRight": [ ... ],       // 可选
+	"skeleton": { ... },      // 可选，可使用动画
+	"eyeHeight": { ... },     // 可选
+	"boundingBox": { ... },   // 可选
+	"variables": { ... },     // 可选，可使用动画
+    "hide": [ ... ],          // 可选
     "bones": [ ... ]
+}
+```
+
+#### 基本信息
+
+- modelId：每个模型应具有唯一ID，否则将被视为不同版本的同一模型，因此在提供ID时请避免冲突。模型ID只能包含小写字母，数字和下划线（_）。
+- modelName：模型名称是玩家使用命令/custommodel list时在游戏中看到的模型名称。模型名称可以有冲突，并且可以包含任何字符。
+- version：当加载具有相同模型ID的不同模型时，系统会选择版本最大的模型（按字典顺序比较字符串）。
+- author：写上您的名字，加入名人堂。
+
+#### 原有骨骼
+
+玩家模型是用骨骼构成的，方块均附加在骨骼上，骨骼定义了模型如何运动。 原有骨骼是构建原版玩家模型的骨骼，包含以下骨骼：
+
+- head
+- body
+- left_arm
+- right_arm
+- left_leg
+- right_leg
+
+以及它们的第二层：
+
+- head_overlay
+- body_overlay
+- left_arm_overlay
+- right_arm_overlay
+- left_leg_overlay
+- right_leg_overlay
+
+这些骨骼的运动由游戏代码控制，此mod不会干涉以保持兼容性。您可以做的是调整其位置以更改模型的身高，或隐藏它们并制作全新的替代骨骼。
+
+#### 第一人称渲染
+
+此mod允许您选择要在第一人称视角中渲染的骨骼。 您可以将这些骨骼添加到“fpLeft”或“fpRight”列表中，这取决于您的主手。请仅添加原有手臂骨骼的子骨骼（“left_arm”或“right_arm”及其第二层），并不要在其上添加“physics”，除非您清楚地知道自己要做什么。
+
+#### 骨架
+
+骨架定义了原有骨骼的位置，可以用来改变模型的身材，例如使自己像末影人一样高，而无需进行复杂的修改。您可以参考[末影人模型](https://github.com/Gamepiaynmo/CustomModel/blob/master/examples/enderman/model.json)作为示例。
+
+#### 碰撞箱和眼睛高度
+
+更改模型身材后，大多数情况下，您也希望对碰撞箱做相应更改以适合您的新身材。现在，您可以为不同的玩家姿势定义它们：
+
+- standing
+- fall_flying
+- sleeping
+- swimming
+- spin_attack
+- sneaking
+- dying
+
+在大多数情况下，定义三个姿势（standing，sneaking和dying）的碰撞箱和眼睛高度就足够了。 因此，以下是json的大致情况：
+
+```markdown
+{
+    "eyeHeight": {
+		"standing": 1.215,
+		"dying": 1.215,
+		"sneaking": 0.9525
+	},
+	"boundingBox": {
+		"standing": [0.45, 1.35],
+		"dying": [0.45, 1.35],
+		"sneaking": [0.45, 1.125]
+	}
 }
 ```
 
 #### 隐藏部分模型
 
-在需要完全更改部分模型的外观或更改其原始位置时，可以使用“hide”条目包含您要隐藏的模型部分。 数组的每个元素必须是原有的骨骼之一：
-
-- head
-- head_overlay
-- body
-- body_overlay
-- left_arm
-- left_arm_overlay
-- right_arm
-- right_arm_overlay
-- left_leg
-- left_leg_overlay
-- right_leg
-- right_leg_overlay
-
-或者原有的特征之一:
+您可以隐藏不希望看到的原有骨骼或特征，例如当您想要更改其位置/外观等时。游戏不会显示添加到此列表的骨骼或特征，但仍将计算其变换矩阵，因此它们仍然可以成为父骨骼。 数组的每个元素必须是原有玩家骨骼之一或原有特征之一：
 
 - helmet_head
 - helmet_head_overlay
@@ -105,11 +166,14 @@
     "rotation": [ ..., ..., ... ],	// 可选，可使用动画
     "scale": [ ..., ..., ... ],		// 可选，可使用动画
     "visible": ...,					// 可选，可使用动画
-    "physics": [ ... ],				// 可选
-    "attached": [ ... ],			// 可选
-    "boxes": [ ... ],				// 可选
-    "quads": [ ... ],				// 可选
-    "particles": [ ... ]			// 可选
+    "color": [ ..., ..., ... ],     // 可选，可使用动画
+    "alpha": ...,                   // 可选，可使用动画
+    "physics": [ ... ],             // 可选
+    "attached": [ ... ],            // 可选
+    "boxes": [ ... ],               // 可选
+    "quads": [ ... ],               // 可选
+    "particles": [ ... ],           // 可选
+    "items": [ ... ]                // 可选
 }
 ```
 
@@ -121,7 +185,8 @@
 - rotation: 定义当前骨骼的欧拉旋转角度。 默认值[0，0，0]。
 - scale: 定义当前骨骼的缩放比例。 默认值[1，1，1]。
 - visible: 指定是否渲染可见元素（附加的方块，特征等）。 如果未指定，它将具有与其父骨骼相同的可见性。
-- physics, boxes, quads & particles: 请见下面的章节。
+- color & alpha: 改变模型的默认颜色（255，255，255，255）。
+- physics, boxes, quads, particles & items: 请见下面的章节。
 - attached: 当需要更改原有特征（盔甲，持有的物品等）的位置，就可以隐藏它们并将其附加到新骨骼上。 将相同的特征附加到多个骨骼将使特征渲染多次。
 
 #### 方块和平面
@@ -179,6 +244,20 @@ Minecraft中的大多数实体模型都是由方块构成的。 一个典型的�
 - gravity: 如果不为0，将对所有粒子施加方向为-Y的重力。 可以为负。默认值0。
 - collide: 粒子是否会与方块/实体碰撞。 默认为false。
 
+#### 物品模型
+
+您可以将物品模型作为玩家模型的一部分。
+
+```markdown
+{
+	"itemId": "item. ... ",    // 可使用动画
+	"enchanted": ...           // 可选，可使用动画
+}
+```
+
+- itemId：您要附加的物品ID。使用物品常量，例如item.apple，item.diamond_sword等。
+- 附魔：物品模型是否附魔。
+
 #### 物理系统
 
 骨骼json中的“physics”条目指定当前骨骼运动符合的物理规律。 物理骨骼不会像刚体那样严格保持与其父骨骼的相对变换，而是会像弹簧一样遵循物理规则，可用于模拟头发，围巾等的移动。此条目包含5个参数：
@@ -205,6 +284,19 @@ CPM使玩家能够使用表达式创建自己的动画。 例如，以下骨骼�
 
 有两种表达式类型：浮点型和布尔型。 它们可以与各种变量和功能结合使用，以实现复杂的运动。 动画表达式可以被应用于以上章节中标记有“可使用动画”的所有参数。
 
+您还可以在json根节点中添加自定义变量：
+
+```markdown
+{
+    "variables": {
+        "bounce": "sin(age)",
+        "should_bounce": "is_sneaking"
+    }
+}
+```
+
+然后，您可以在之后的表达式中使用“var.bounce”和“var.should_bounce”来访问它们。请注意，这些变量不能引用自己。
+
 以下是可用于形成表达式的所有变量和函数：
 
 | name                                                         | type     | arguments                                   | description                                                  |
@@ -212,7 +304,7 @@ CPM使玩家能够使用表达式创建自己的动画。 例如，以下骨骼�
 | limb_swing                                                   | 浮点变量 |                                             | 胳膊摆动的角度                                               |
 | limb_speed                                                   | 浮点变量 |                                             | 胳膊摆动的距离                                               |
 | age                                                          | 浮点变量 |                                             | 玩家实体存在的时间                                           |
-| head_yaw                                                     | 浮点变量 |                                             | 头部旋转的欧拉角                                             |
+| head_yaw                                                     | 浮点变量 |                                             | 头部和身体旋转欧拉角之差                                     |
 | head_pitch                                                   | 浮点变量 |                                             | 头部旋转的欧拉角                                             |
 | scale                                                        | 浮点变量 |                                             | 模型的比例 (一般是0.0625)                                    |
 | health                                                       | 浮点变量 |                                             | 玩家当前生命值                                               |
@@ -224,8 +316,9 @@ CPM使玩家能够使用表达式创建自己的动画。 例如，以下骨骼�
 | speed_x                                                      | 浮点变量 |                                             | X速度                                                        |
 | speed_y                                                      | 浮点变量 |                                             | Y速度                                                        |
 | speed_z                                                      | 浮点变量 |                                             | Z速度                                                        |
-| yaw                                                          | 浮点变量 |                                             | 身体旋转的欧拉角                                             |
-| pitch                                                        | 浮点变量 |                                             | 身体旋转的欧拉角                                             |
+| yaw                                                          | 浮点变量 |                                             | 头部旋转的欧拉角                                             |
+| body_yaw                                                     | 浮点变量 |                                             | 身体旋转的欧拉角                                             |
+| pitch                                                        | 浮点变量 |                                             | 头部旋转的欧拉角                                             |
 | swing_progress                                               | 浮点变量 |                                             | 胳膊摆动的进度 [0, 1] (攻击或放置方块时)                     |
 | is_alive                                                     | 布尔变量 |                                             | 是否存活                                                     |
 | is_burning                                                   | 布尔变量 |                                             | 是否在燃烧                                                   |
@@ -239,6 +332,7 @@ CPM使玩家能够使用表达式创建自己的动画。 例如，以下骨骼�
 | is_sneaking                                                  | 布尔变量 |                                             | 是否在潜行                                                   |
 | is_sprinting                                                 | 布尔变量 |                                             | 是否在奔跑                                                   |
 | is_wet                                                       | 布尔变量 |                                             | 是否变湿（下雨或者在水中）                                   |
+| is_first_person                                              | 布尔变量 |                                             | 是否在渲染第一视角                                           |
 | pi                                                           | 浮点常量 |                                             | 3.1415926 ...                                                |
 | time                                                         | 浮点变量 |                                             | 当前的昼夜循环时间 [0, 24000)                                |
 | +, -, *, /, %                                                | 浮点函数 | float x 2                                   | 基本运算                                                     |
