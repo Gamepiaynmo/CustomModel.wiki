@@ -18,6 +18,7 @@ Each model pack must contain a json file named "model.json". A typical model jso
 	"eyeHeight": { ... },     // optional
 	"boundingBox": { ... },   // optional
 	"variables": { ... },     // optional, animated
+	"tickVars": { ... },      // optional, animated
     "hide": [ ... ],          // optional
     "bones": [ ... ]
 }
@@ -296,6 +297,24 @@ You can also add custom variables in the json root:
 ```
 
 Then you can use "var.bounce" and "var.should_bounce" to access them in following expressions. Note that these variables cannot reference themselves.
+
+There is another kind of variables called tick variables - They are updated every tick, and the amazing part is, they can reference themselves! This means that they are actually turing complete - means that you can do anything you want with these variables. A typical tick variable looks like:
+
+```markdown
+{
+    "tickVars": {
+        "selfAdd": ["float", 0, "if(tvl.selfAdd<10,tvl.selfAdd+1,0)]
+    }
+}
+```
+
+"selfAdd" is the variable name, and "float" is variable type. Currently there are only two kinds of variables: floats and booleans. 0 is the initial value of this variable. This variable value will loop between 0 and 10. There are three ways to access these variables:
+
+- tvl.xxx: Get the variable value of the last tick.
+- tvc.xxx: Get the variable value of the current tick.
+- tvp.xxx: Get a value between the former two, using the game partial variable for interpolation.
+
+There is a tetris game written by these variables at [here](https://github.com/Gamepiaynmo/CustomModel/tree/master/examples/tetris) for reference.
 
 Following are all the variables and functions that can be used to form expressions:
 
