@@ -24,6 +24,7 @@ Fabric版本需要fabric-api模组作为依赖项。此外建议使用Mod Menu�
 - refresh：将新模型添加到文件夹时，强制Mod刷新模型列表。
 - select xxx：为玩家选择ID为xxx的模型。
 - list：列出mod加载的所有模型。 然后，您可以单击命令返回的消息以获取模型选择命令。
+- clear: 清除玩家当前的模型。
 
 #### 常见问题
 
