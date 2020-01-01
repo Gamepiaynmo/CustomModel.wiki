@@ -19,8 +19,8 @@ Each model pack must contain a json file named "model.json". A typical model jso
 	"boundingBox": { ... },   // optional
 	"variables": { ... },     // optional, animated
 	"tickVars": { ... },      // optional, animated
-    "hide": [ ... ],          // optional
-    "bones": [ ... ]
+	"hide": [ ... ],          // optional
+	"bones": [ ... ]
 }
 ```
 
@@ -77,7 +77,7 @@ In most cases defining the bounding box and eye height of three poses (standing,
 
 ```markdown
 {
-    "eyeHeight": {
+	"eyeHeight": {
 		"standing": 1.215,
 		"dying": 1.215,
 		"sneaking": 0.9525
@@ -167,6 +167,7 @@ Bones are the base of each model, they form the skeleton of player models, and d
     "rotation": [ ..., ..., ... ],  // optional, animated
     "scale": [ ..., ..., ... ],     // optional, animated
     "visible": ...,                 // optional, animated
+    "emissive": ...,                // optional, animated
     "color": [ ..., ..., ... ],     // optional, animated
     "alpha": ...,                   // optional, animated
     "physics": [ ... ],             // optional
@@ -186,6 +187,7 @@ Bones are the base of each model, they form the skeleton of player models, and d
 - rotation: Define the Euler angles (yaw, pitch, roll) of current bone in degrees. Default value [0, 0, 0].
 - scale: Define the scale of current bone. Default value [1, 1, 1].
 - visible: Weather the visible elements (boxes, quads, particles) are rendered or not. If not specified, it will have the same visibility as its parent.
+- emissive: Weather this bone is emissive like the spider eyes or enderman eyes.
 - color & alpha: Change the default color (255, 255, 255, 255) of the player model. 
 - physics, boxes, quads, particles & items: See following sections.
 - attached: Once you want to change the position of an original feature (armor, held items, etc.), you can hide them and attach them to the new bone. Having the same feature attached to several bones will make the feature render several times.
@@ -196,15 +198,17 @@ Most entity models in minecraft are constructed of boxes. A typical box json see
 
 ```markdown
 {
-    "textureOffset": [ ..., ... ],	// optional
-    "coordinates": [ ... ],			// optional
-    "sizeAdd": ...					// optional
+    "textureOffset": [ ..., ... ],  // optional
+    "coordinates": [ ... ],         // optional
+    "sizeAdd": ... ,                // optional
+    "mirror": ...                   // optional
 }
 ```
 
 - textureOffset: The top-left corner of the box UV coordinates. Each box contains six faces, and is arranged in the same method as player skins. Default value [0, 0].
 - coordinates: Define the offset and the size of the box. First three arguments are the offset, and the next three are the size. Default value [0, 0, 0, 0, 0, 0]. The ratio between box coordinates and actual world coordinates is 16:1.
 - sizeAdd: Expand the box just like original skin overlays. Default 0.
+- mirror: Some boxes use the same texture but the uv is flipped (like left arm and right arm). True to flip the uv in X axis.
 
 Quads jsons are almost the same as boxes, except they are two-dimensional, so "coordinates" only contains 5 arguments.
 
@@ -214,21 +218,21 @@ Particle system is commonly used in modern 3D games. This mod provides various p
 
 ```markdown
 {
-    "posRange": [ ..., ..., ... ],	// optional, animated
-    "dirRange": ...,				// optional, animated
-    "angle": [ ..., ... ],			// optional, animated
-    "speed": [ ..., ... ],			// optional, animated
-    "rotSpeed": [ ..., ... ],		// optional, animated
-    "lifeSpan": [ ..., ... ],		// optional, animated
-    "density": ...,					// optional, animated
-    "animation": [ ..., ... ],		// optional
-    "colorR": [ ..., ... ],			// optional, animated
-    "colorG": [ ..., ... ],			// optional, animated
-    "colorB": [ ..., ... ],			// optional, animated
-    "colorA": [ ..., ... ],			// optional, animated
-    "size": [ ..., ... ],			// optional, animated
-    "gravity": ...,					// optional, animated
-    "collide": ...					// optional, animated
+    "posRange": [ ..., ..., ... ],  // optional, animated
+    "dirRange": ...,                // optional, animated
+    "angle": [ ..., ... ],          // optional, animated
+    "speed": [ ..., ... ],          // optional, animated
+    "rotSpeed": [ ..., ... ],       // optional, animated
+    "lifeSpan": [ ..., ... ],       // optional, animated
+    "density": ...,                 // optional, animated
+    "animation": [ ..., ... ],      // optional
+    "colorR": [ ..., ... ],         // optional, animated
+    "colorG": [ ..., ... ],         // optional, animated
+    "colorB": [ ..., ... ],         // optional, animated
+    "colorA": [ ..., ... ],         // optional, animated
+    "size": [ ..., ... ],           // optional, animated
+    "gravity": ...,                 // optional, animated
+    "collide": ...                  // optional, animated
 }
 ```
 
@@ -373,3 +377,6 @@ Following are all the variables and functions that can be used to form expressio
 | tex.(texture name)                                           | float variable   |                                             | get the texture with specified name.                         |
 | inv.(mainhand\|offhand\| helmet\|chestplate\|leggings\| boots\|main(0 - 35)) | float variable   |                                             | access the inventory of current player. e.g. inv.main4 means the fifth slot of the player inventory. |
 | item.(item id)                                               | float variable   |                                             | get the id of specified item. e.g. use inv.mainhand==item.apple to check if the player is holding an apple. |
+| pose.(pose id)                                               | float constant   |                                             | entity pose index                                            |
+| current_pose                                                 | float variable   |                                             | get the current pose                                         |
+| effect.(effect id)                                           | float variable   |                                             | get the current effect level (-1 for no effect)              |

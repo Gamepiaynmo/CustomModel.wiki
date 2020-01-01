@@ -25,6 +25,7 @@ Fabric版本需要fabric-api模组作为依赖项。此外建议使用Mod Menu�
 - select xxx：为玩家选择ID为xxx的模型。
 - list：列出mod加载的所有模型。 然后，您可以单击命令返回的消息以获取模型选择命令。
 - clear: 清除玩家当前的模型。
+- npc xxx: 为了兼容**自定义NPC**而提供的指令。当创建了使用CPM Male或CPM Female模型的NPC时，使用此指令来为距离最近的一个NPC选择模型。
 
 #### 常见问题
 
